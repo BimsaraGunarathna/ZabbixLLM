@@ -1,0 +1,40 @@
+volumes:
+  mysql_data:
+    name: mysql_data
+    # external: true
+  mysqld-run:
+    driver: local
+
+services:
+  mysql:
+    platform: linux/amd64
+    image: mysql:8.0.34
+    container_name: zabbix-mysql
+    restart: unless-stopped
+    environment:
+      #MYSQL_DATABASE: zabbix
+      #MYSQL_USER: zabbix
+      #MYSQL_PASSWORD: zabbix_pass
+      MYSQL_ROOT_PASSWORD: root_pass
+    command: 
+    - --host_cache_size=0
+    - --wait_timeout=86400
+    - --interactive_timeout=86400
+    - --max_allowed_packet=32505856
+    - --character-set-server=utf8mb4 
+    - --collation-server=utf8mb4_bin
+    - --require_secure_transport=OFF
+    #healthcheck:
+      #test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uzabbix", "-pzabbix_pass"]
+      #interval: 10s
+      #timeout: 5s
+      #retries: 5
+      #start_period: 30s
+    ports:
+      - "3326:3306"
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - mysqld-run:/var/run/mysqld:rw
+
+
