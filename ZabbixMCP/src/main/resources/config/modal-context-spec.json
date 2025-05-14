@@ -1,0 +1,213 @@
+{
+    "schema_version": "v1",
+    "name": "ZabbixAPITool",
+    "description": "Tool for interacting with Zabbix monitoring system via Spring Boot API",
+    "authentication": {
+      "type": "session_based",
+      "login_endpoint": "/api/modal/execute",
+      "login_parameters": {
+        "function": "loginToZabbix",
+        "parameters": {
+          "username": "string",
+          "password": "string",
+          "url": "string"
+        }
+      },
+      "session_parameter": "sessionId"
+    },
+    "functions": [
+      {
+        "name": "loginToZabbix",
+        "description": "Authenticate with the Zabbix server and get a session token",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "username": {
+              "type": "string",
+              "description": "Zabbix username"
+            },
+            "password": {
+              "type": "string",
+              "description": "Zabbix password"
+            },
+            "url": {
+              "type": "string",
+              "description": "URL of the Zabbix API endpoint"
+            }
+          },
+          "required": ["username", "password", "url"]
+        },
+        "returns": {
+          "type": "object",
+          "properties": {
+            "sessionId": {
+              "type": "string",
+              "description": "Session ID to be used for subsequent requests"
+            },
+            "message": {
+              "type": "string",
+              "description": "Authentication message"
+            }
+          }
+        }
+      },
+      {
+        "name": "getHosts",
+        "description": "Get a list of all monitored hosts in Zabbix",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "sessionId": {
+              "type": "string",
+              "description": "Session ID from login"
+            }
+          },
+          "required": ["sessionId"]
+        },
+        "returns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "hostid": {
+                "type": "string",
+                "description": "Host ID"
+              },
+              "host": {
+                "type": "string",
+                "description": "Host name"
+              },
+              "name": {
+                "type": "string",
+                "description": "Visible host name"
+              },
+              "status": {
+                "type": "string",
+                "description": "Host status (0=enabled, 1=disabled)"
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "getTriggers",
+        "description": "Get active triggers (alerts) for a specific host",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "sessionId": {
+              "type": "string",
+              "description": "Session ID from login"
+            },
+            "hostId": {
+              "type": "string",
+              "description": "Host ID to get triggers for"
+            },
+            "severity": {
+              "type": "string",
+              "description": "Filter triggers by severity (0-5 or 'all')",
+              "enum": ["0", "1", "2", "3", "4", "5", "all"],
+              "default": "all"
+            }
+          },
+          "required": ["sessionId", "hostId"]
+        },
+        "returns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "triggerid": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "priority": {
+                "type": "string",
+                "description": "Severity level (0=not classified, 1=information, 2=warning, 3=average, 4=high, 5=disaster)"
+              },
+              "lastchange": {
+                "type": "string",
+                "description": "Timestamp of the last status change"
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "getItems",
+        "description": "Get monitoring items for a specific host",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "sessionId": {
+              "type": "string",
+              "description": "Session ID from login"
+            },
+            "hostId": {
+              "type": "string",
+              "description": "Host ID to get items for"
+            }
+          },
+          "required": ["sessionId", "hostId"]
+        },
+        "returns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "itemid": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "key_": {
+                "type": "string",
+                "description": "Item key"
+              },
+              "lastvalue": {
+                "type": "string",
+                "description": "Last collected value"
+              },
+              "units": {
+                "type": "string",
+                "description": "Value units"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "examples": [
+      {
+        "name": "Check problematic hosts",
+        "description": "Log in and check hosts with critical triggers",
+        "steps": [
+          {
+            "function": "loginToZabbix",
+            "parameters": {
+              "username": "admin",
+              "password": "zabbix",
+              "url": "http://zabbix-server/api_jsonrpc.php"
+            }
+          },
+          {
+            "function": "getHosts",
+            "parameters": {
+              "sessionId": "$PREVIOUS_RESULT.sessionId"
+            }
+          },
+          {
+            "function": "getTriggers",
+            "parameters": {
+              "sessionId": "$PREVIOUS_RESULT[0].sessionId",
+              "hostId": "$PREVIOUS_RESULT[1][0].hostid",
+              "severity": "4"
+            }
+          }
+        ]
+      }
+    ]
+  }

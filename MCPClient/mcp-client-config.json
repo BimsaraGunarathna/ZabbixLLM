@@ -1,0 +1,12 @@
+{
+    "mcpServers": {
+      "spring-zabbix-mcp-server": {
+        "command": "java",
+        "args": [
+          "-Dspring.ai.mcp.server.stdio=true",
+          "-jar",
+          "/Users/bimsara/Developer/Proj/ZabbixLLM/ZabbixMCP/target/mcp-server-0.0.1-SNAPSHOT.jar"
+        ]
+      }
+    }
+  }
